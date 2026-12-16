@@ -1,26 +1,68 @@
 ---
 layout: base
+title: 工程笔记与作品
+summary: cloverneo 的个人工程笔记和精选作品，记录嵌入式开发、通信协议、应用与机器人实验。
 ---
 {% assign groups = site.posts | group_by: 'group' | sort: 'name' %}
-<main id="main">
-  <div class="shell"><div class="cover" role="img" aria-label="采光明亮的工作桌"></div></div>
-  <div class="shell page-grid">
-    <aside class="profile">
-      <img class="avatar" src="assets/avatar.png" alt="amazing1102 的 GitHub 头像" width="88" height="88" decoding="async">
-      <h1>cloverneo</h1><a class="handle" href="https://github.com/amazing1102">@amazing1102 ↗</a>
-      <p>把学到的东西写下来，也给日常留一点位置。</p>
-      <div class="profile-links">
-        <a href="#notes">学习与日常 <span>↓</span></a>
-        <a class="manage-link" href="#admin" aria-controls="admin" aria-expanded="false">管理文章</a>
+<main id="main" class="cn-home">
+    <section class="cn-hero" aria-labelledby="hero-title">
+      <div class="cn-hero-text">
+        <p class="cn-kicker"><i></i> CLOVERNEO / ENGINEERING LOG</p>
+        <h1 id="hero-title">把学到的，<br><span>做成作品。</span></h1>
+        <p class="cn-intro">这里记录嵌入式开发、通信协议和调试过程，也收录我做过的应用与机器人实验。偶尔写一点日常。</p>
+        <div class="cn-actions"><a class="cn-primary" href="#notes">读技术笔记 <span aria-hidden="true">↓</span></a><a href="#projects">看精选项目 <span aria-hidden="true">↗</span></a></div>
       </div>
-      {% if groups.size > 0 %}<nav class="profile-groups" aria-label="文章分组">
-        <p class="profile-label">分组</p>
-        {% for group in groups %}<a href="#group-{{ forloop.index }}">{{ group.name | default: '未分组' | escape }} <span>{{ group.size }}</span></a>{% endfor %}
-      </nav>{% endif %}
-    </aside>
-    <div class="feed">
-      <section id="activity" aria-labelledby="activity-heading">
-        <div class="heading"><h2 id="activity-heading">GitHub 贡献日历</h2><a class="handle" href="https://github.com/amazing1102">查看 GitHub ↗</a></div>
+      <figure class="cn-scope" aria-hidden="true">
+        <div class="cn-scope-top"><span><i></i> BENCH LOG · 01</span><span>I²C / EXAMPLE</span></div>
+        <svg viewBox="0 0 440 220" focusable="false">
+          <defs><pattern id="cn-grid" width="17" height="17" patternUnits="userSpaceOnUse"><path d="M17 0H0V17" fill="none" stroke="#8dc5a1" opacity=".16"/></pattern></defs>
+          <rect x="53" y="31" width="362" height="142" fill="url(#cn-grid)"/>
+          <path d="M53 74H415M53 136H415" stroke="#8dc5a1" stroke-opacity=".25" fill="none"/>
+          <rect x="332" y="31" width="28" height="142" rx="3" fill="#ffd490" opacity=".12"/>
+          <g fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path stroke="#9df1b0" d="M53 54H80V88H91V54h13v34h15V54h13v34h15V54h13v34h15V54h13v34h15V54h13v34h15V54h13v34h15V54h13v34h15V54h13v34h15V54h13v34h15v-34h60"/>
+            <path stroke="#ffd490" d="M53 117H70v35h43v-35h28v35h28v-35h28v35h188v-35h30"/>
+          </g>
+          <g fill="#b0cbb8" font-family="monospace" font-size="13"><text x="14" y="76">SCL</text><text x="14" y="138">SDA</text><text x="70" y="198" text-anchor="middle">START</text><text x="385" y="198" text-anchor="middle">STOP</text></g>
+          <text x="346" y="198" fill="#ffd490" font-family="monospace" font-size="13" text-anchor="middle">ACK</text>
+        </svg>
+        <div class="cn-scope-bottom"><span>FIG. 01</span><span>双线通信 · 时序示意</span></div>
+      </figure>
+    </section>
+      <section class="cn-section" id="notes" aria-labelledby="notes-title">
+        <div class="cn-section-head">
+          <div><p class="cn-kicker">01 / NOTES</p><h2 id="notes-title">技术笔记与日常</h2></div>
+          <div class="filters" role="group" aria-label="按栏目筛选">
+          <button type="button" data-filter="all" aria-pressed="true">全部</button>
+          <button type="button" data-filter="learn" aria-pressed="false">学习</button>
+          <button type="button" data-filter="life" aria-pressed="false">日常</button>
+        </div></div>
+        {% if groups.size > 0 %}<nav class="cn-group-nav" aria-label="文章分组">
+          {% for group in groups %}<a data-group-jump href="#group-{{ forloop.index }}">{{ group.name | default: '未分组' | escape }} <span>{{ group.size }}</span></a>{% endfor %}
+        </nav>{% endif %}
+        <p class="count" id="post-count" aria-live="polite">{{ site.posts.size }} 篇</p>
+        <div class="groups">{% for group in groups %}
+          <section class="group" id="group-{{ forloop.index }}" aria-labelledby="group-heading-{{ forloop.index }}">
+            <div class="group-heading"><h3 id="group-heading-{{ forloop.index }}">{{ group.name | default: '未分组' | escape }}</h3><span class="count">{{ group.size }} 篇</span></div>
+            <div class="entries">{% for post in group.items %}
+              <article class="entry" data-category="{{ post.category | escape }}" data-group="{{ post.group | default: '未分组' | escape }}">
+                <div class="meta"><time datetime="{{ post.date | date_to_xmlschema }}"><span class="d">{{ post.date | date: '%d' }}</span><span class="ym">{{ post.date | date: '%Y.%m' }}</span></time><span class="category {{ post.category | escape }}">{% if post.category == 'life' %}日常{% else %}学习{% endif %}</span></div>
+                <h4><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h4><p>{{ post.summary | escape }}</p>
+              </article>{% endfor %}
+            </div>
+          </section>{% endfor %}
+        </div>
+        <p id="empty" hidden>这个栏目还没有记录。</p>
+      </section>
+    <section class="cn-section" id="projects" aria-labelledby="projects-title">
+      <div class="cn-section-head"><div><p class="cn-kicker">02 / BUILDS</p><h2 id="projects-title">精选项目</h2></div><a href="https://github.com/amazing1102">更多 GitHub 项目 ↗</a></div>
+      <div class="cn-projects">
+        <article class="cn-project"><div class="cn-project-meta"><span>01 / ANDROID</span><span>已发布</span></div><h3>RootSlots</h3><p>可离线使用的安卓词汇应用，收录 14,653 个词，覆盖 7 类考试，并支持用二维码和朋友发起挑战。</p><a href="https://github.com/amazing1102/RootSlots/releases/tag/v1.0.1">查看发布版 <span aria-hidden="true">↗</span></a></article>
+        <article class="cn-project"><div class="cn-project-meta"><span>02 / ESP32-S3</span><span>工程实验</span></div><h3>双轮足机器人</h3><p>从电机控制到姿态估计，在同一套固件里比较互补滤波与自适应卡尔曼滤波。</p><a href="https://github.com/amazing1102/Wheeled-Legged_Robot">查看项目源码 <span aria-hidden="true">↗</span></a></article>
+      </div>
+    </section>
+      <section class="cn-section" id="activity" aria-labelledby="activity-heading">
+        <div class="cn-section-head"><div><p class="cn-kicker">03 / ACTIVITY</p><h2 id="activity-heading">GitHub 动态</h2></div><a class="handle" href="https://github.com/amazing1102">查看 GitHub ↗</a></div>
         <div class="calendar-layout">
           <div class="calendar-panel">
             <strong id="activity-total"></strong>
@@ -36,32 +78,10 @@ layout: base
       </section>
       <script type="application/json" id="activity-snapshot">{{ site.data.github_activity | jsonify }}</script>
       <script defer src="{{ '/activity.js' | relative_url }}"></script>
-      <section id="notes">
-        <div class="heading notes-heading">
-          <div class="heading-text"><h2>学习与日常</h2><span class="count" id="post-count" aria-live="polite">{{ site.posts.size }} 篇</span></div>
-          <div class="filters" role="group" aria-label="按栏目筛选">
-          <button type="button" data-filter="all" aria-pressed="true">全部</button>
-          <button type="button" data-filter="learn" aria-pressed="false">学习</button>
-          <button type="button" data-filter="life" aria-pressed="false">日常</button>
-        </div></div>
-        <div class="groups">{% for group in groups %}
-          <section class="group" id="group-{{ forloop.index }}" aria-labelledby="group-heading-{{ forloop.index }}">
-            <div class="group-heading"><h3 id="group-heading-{{ forloop.index }}">{{ group.name | default: '未分组' | escape }}</h3><span class="count">{{ group.size }} 篇</span></div>
-            <div class="entries">{% for post in group.items %}
-              <article class="entry" data-category="{{ post.category | escape }}" data-group="{{ post.group | default: '未分组' | escape }}">
-                <div class="meta"><time datetime="{{ post.date | date_to_xmlschema }}"><span class="d">{{ post.date | date: '%d' }}</span><span class="ym">{{ post.date | date: '%Y.%m' }}</span></time><span class="category {{ post.category | escape }}">{% if post.category == 'life' %}日常{% else %}学习{% endif %}</span></div>
-                <h3><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3><p>{{ post.summary | escape }}</p>
-              </article>{% endfor %}
-            </div>
-          </section>{% endfor %}
-        </div>
-        <p id="empty" hidden>这个栏目还没有记录。</p>
-        {% include post-manager.html %}
-        <script type="application/json" id="post-paths">{{ site.posts | map: 'path' | jsonify }}</script>
-        <script type="application/json" id="post-groups">{{ site.posts | map: 'group' | jsonify }}</script>
-        <script type="application/json" id="post-titles">{{ site.posts | map: 'title' | jsonify }}</script>
-        <script type="module" src="{{ '/admin.js' | relative_url }}"></script>
-      </section>
-    </div>
-  </div>
+    <div class="cn-bottom"><span>写于 cloverneo 的个人工作台</span><a class="manage-link" href="#admin" aria-controls="admin" aria-expanded="false">管理文章</a></div>
+    {% include post-manager.html %}
+    <script type="application/json" id="post-paths">{{ site.posts | map: 'path' | jsonify }}</script>
+    <script type="application/json" id="post-groups">{{ site.posts | map: 'group' | jsonify }}</script>
+    <script type="application/json" id="post-titles">{{ site.posts | map: 'title' | jsonify }}</script>
+    <script type="module" src="{{ '/admin.js' | relative_url }}"></script>
 </main>

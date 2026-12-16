@@ -38,6 +38,7 @@
       cell.type = 'button';
       cell.className = 'day';
       cell.dataset.level = record?.level ?? 0;
+      cell.dataset.date = iso;
       cell.tabIndex = time === end ? 0 : -1;
       cell.title = iso + ' · ' + count + ' 次贡献';
       cell.setAttribute('aria-label', cell.title);
@@ -72,7 +73,8 @@
       if (!event.target.matches('.day')) return;
       detail.textContent = event.target.title;
       if (name === 'focusin') {
-        grid.querySelector('[tabindex="0"]').tabIndex = -1;
+        const previous = grid.querySelector('[tabindex="0"]');
+        if (previous) previous.tabIndex = -1;
         event.target.tabIndex = 0;
       }
     });
@@ -101,9 +103,25 @@
     const days = known.filter(day => day.count > 0).sort((a,b) => a.date.localeCompare(b.date));
     const next = {asOf, years, days};
     if (JSON.stringify(next) === JSON.stringify(snapshot)) return;
+    const active = document.activeElement;
+    const focusedDate = grid.contains(active) ? active.dataset.date : '';
+    const focusedYear = yearList.contains(active) ? active.value : '';
+    const scroller = grid.parentElement;
+    const oldScroll = scroller.scrollLeft;
+    const atEnd = scroller.scrollWidth - scroller.clientWidth - oldScroll < 2;
     data = next;
+    if (selected !== 'last' && !years.includes(selected)) selected = 'last';
     renderYears();
     renderCalendar();
+    if (!atEnd) scroller.scrollLeft = oldScroll;
+    if (focusedDate) {
+      const day = [...grid.querySelectorAll('.day')].find(cell => cell.dataset.date === focusedDate);
+      (day || grid.querySelector('[tabindex="0"]'))?.focus({preventScroll:true});
+    }
+    if (focusedYear) {
+      ([...yearList.children].find(button => button.value === focusedYear) || yearList.firstElementChild)
+        ?.focus({preventScroll:true});
+    }
   }
   refresh().catch(() => { /* The bundled snapshot remains available offline. */ });
 })();
