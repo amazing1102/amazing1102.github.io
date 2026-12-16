@@ -196,21 +196,26 @@ function slugify(value) {
   return value.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 54) || 'note';
 }
 
+function shanghaiStamp(now) {
+  // Asia/Shanghai uses UTC+08:00 for current publication dates.
+  return new Date(now.getTime() + 8 * 3600000).toISOString().replace('T', ' ').slice(0, 19) + ' +0800';
+}
+
 function today() {
-  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' }).format(new Date());
+  return shanghaiStamp(new Date()).slice(0, 10);
 }
 
-function postFile(title) {
-  return `${today()}-${slugify(title)}.md`;
+function postFile(title, stamp) {
+  return `${stamp.slice(0, 10)}-${slugify(title)}.md`;
 }
 
-function frontMatter({ title, category, summary, group, body }) {
+function frontMatter({ title, category, summary, group, body }, stamp) {
   const cleanTitle = String(title ?? '').trim();
   const cleanSummary = String(summary ?? '').trim();
   const fields = [`title: ${JSON.stringify(cleanTitle)}`, `category: ${category}`, `summary: ${JSON.stringify(cleanSummary)}`];
   const trimmedGroup = (group || '').trim();
   if (trimmedGroup) fields.push(`group: ${JSON.stringify(trimmedGroup)}`);
-  fields.push(`date: ${today()} 12:00:00 +0800`);
+  fields.push(`date: ${stamp}`);
   return ['---', ...fields, '---', '', body.trim(), ''].join('\n');
 }
 
@@ -556,9 +561,10 @@ publishForm.addEventListener('submit', async event => {
   if (!values.title) { setStatus(publishStatus, '请填写标题。', 'error'); return; }
   if (!values.summary) { setStatus(publishStatus, '请填写摘要。', 'error'); return; }
   if (editing) { await saveEdit(values); return; }
-  const filename = postFile(values.title);
+  const stamp = shanghaiStamp(new Date());
+  const filename = postFile(values.title, stamp);
   const path = `${POSTS_PATH}/${encodeURIComponent(filename)}`;
-  const content = frontMatter(values);
+  const content = frontMatter(values, stamp);
   const submit = publishForm.querySelector('[type="submit"]');
   publishForm.inert = true;
   submit.disabled = true; setStatus(publishStatus, '正在发布……');
@@ -577,7 +583,10 @@ publishForm.addEventListener('submit', async event => {
 
 document.querySelector('#clear-draft').addEventListener('click', async () => {
   if (editing) return;
-  if (bodyField.value && !window.confirm('清空这篇未发布的草稿？')) return;
+  const draft = new FormData(publishForm);
+  const hasDraft = ['title', 'summary', 'group', 'body'].some(key => String(draft.get(key) ?? '').trim()) ||
+    draft.get('category') === 'life';
+  if (hasDraft && !window.confirm('清空这篇未发布的草稿？')) return;
   publishForm.inert = true;
   try { await clearDraft(); }
   catch { draftState.textContent = '草稿清除失败'; }
@@ -639,11 +648,16 @@ disconnectButton.addEventListener('click', disconnect);
 
 function syncPanel() {
   const open = location.hash === '#admin';
+  const restoreFocus = !open && !panel.hidden && (location.hash === '#notes' || panel.contains(document.activeElement));
   panel.hidden = !open;
   manageLink.setAttribute('aria-expanded', String(open));
   manageLink.textContent = open ? '收起管理' : '管理文章';
   manageLink.hash = open ? 'notes' : 'admin';
-  if (!open) return;
+  if (!open) {
+    if (restoreFocus) manageLink.focus();
+    return;
+  }
+  document.querySelector('#admin-heading')?.focus({preventScroll: true});
 
   const secure = window.isSecureContext;
   document.querySelector('#auth-panel').hidden = !secure;

@@ -44,3 +44,13 @@ for (const button of filters) {
   button.addEventListener('click', () => applyFilter(button.dataset.filter));
 }
 if (empty) empty.hidden = entries.length > 0;
+for (const link of document.querySelectorAll('[data-group-jump]')) {
+  link.addEventListener('click', event => {
+    if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const group = document.getElementById(link.hash.slice(1));
+    if (!group?.hidden) return;
+    applyFilter('all');
+    // Repeated clicks on the same fragment need an explicit scroll.
+    if (location.hash === link.hash) group.scrollIntoView();
+  });
+}
